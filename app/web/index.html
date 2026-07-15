@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Forme — Custom Shirt Pattern</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Forme home"><span>F</span> Forme</a>
+    <div class="secure"><i></i> Private & secure</div>
+  </header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">Personal pattern studio</p>
+      <h1>A shirt pattern, shaped around you.</h1>
+      <p>Enter seven body measurements and we’ll draft a made-to-measure starting pattern in seconds.</p>
+    </section>
+
+    <div class="workspace">
+      <form id="pattern-form" class="card form-card" novalidate>
+        <div class="step-head"><span>01</span><div><h2>Choose your cut</h2><p>Set the silhouette before adding measurements.</p></div></div>
+        <label class="field full"><span>Shirt style</span><select name="template_id"><option value="classic_dress_shirt">Classic dress shirt</option><option value="slim_dress_shirt">Modern dress shirt</option></select></label>
+        <fieldset class="full"><legend>Fit preference</legend><div class="segmented">
+          <label><input type="radio" name="fit" value="slim"><span>Slim<small>Closer cut</small></span></label>
+          <label><input type="radio" name="fit" value="regular" checked><span>Regular<small>Balanced ease</small></span></label>
+          <label><input type="radio" name="fit" value="relaxed"><span>Relaxed<small>More room</small></span></label>
+        </div></fieldset>
+
+        <div class="divider"></div>
+        <div class="step-head"><span>02</span><div><h2>Add your measurements</h2><p>Use a soft tape. Enter all values in centimetres.</p></div></div>
+        <div class="form-grid">
+          <label class="field"><span>Neck <button type="button" class="tip" data-tip="Measure around the base of your neck.">?</button></span><div><input name="neck" type="number" value="39" min="25.1" max="59.9" step="0.1" required><b>cm</b></div></label>
+          <label class="field"><span>Chest <button type="button" class="tip" data-tip="Around the fullest part, tape level.">?</button></span><div><input name="chest" type="number" value="100" min="65.1" max="179.9" step="0.1" required><b>cm</b></div></label>
+          <label class="field"><span>Waist <button type="button" class="tip" data-tip="Around your natural waist without pulling tight.">?</button></span><div><input name="waist" type="number" value="88" min="55.1" max="179.9" step="0.1" required><b>cm</b></div></label>
+          <label class="field"><span>Shoulder width <button type="button" class="tip" data-tip="Across the back, shoulder point to shoulder point.">?</button></span><div><input name="shoulder_width" type="number" value="46" min="30.1" max="69.9" step="0.1" required><b>cm</b></div></label>
+          <label class="field"><span>Arm length <button type="button" class="tip" data-tip="Shoulder point to wrist, with arm slightly bent.">?</button></span><div><input name="arm_length" type="number" value="64" min="40.1" max="89.9" step="0.1" required><b>cm</b></div></label>
+          <label class="field"><span>Bicep <button type="button" class="tip" data-tip="Around the fullest part of your relaxed upper arm.">?</button></span><div><input name="bicep" type="number" value="34" min="20.1" max="64.9" step="0.1" required><b>cm</b></div></label>
+          <label class="field"><span>Back length <button type="button" class="tip" data-tip="Base of neck down to your desired shirt hem.">?</button></span><div><input name="back_length" type="number" value="78" min="50.1" max="109.9" step="0.1" required><b>cm</b></div></label>
+        </div>
+        <div id="error" class="error" role="alert" hidden></div>
+        <button id="generate" class="primary" type="submit"><span>Generate my pattern</span><em>→</em></button>
+        <p class="notice">This MVP creates a fitting draft. Make a test garment before cutting final fabric.</p>
+      </form>
+
+      <aside class="card preview-card">
+        <div class="preview-head"><div><p class="eyebrow">Live output</p><h2>Your pattern</h2></div><span id="status" class="status">Ready</span></div>
+        <div id="preview" class="preview empty"><div class="placeholder"><div class="pattern-icon">⌁</div><h3>Ready when you are</h3><p>Your five pattern pieces will appear here.</p></div></div>
+        <div id="result-info" class="result-info" hidden><div><span>Pattern ID</span><strong id="pattern-id"></strong></div><div><span>Pieces</span><strong>5</strong></div><button id="download" class="secondary" type="button">Download SVG</button></div>
+      </aside>
+    </div>
+  </main>
+  <footer>Made-to-measure technology · MVP 0.1</footer>
+  <script src="/app.js"></script>
+</body>
+</html>
