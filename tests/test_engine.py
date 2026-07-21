@@ -24,4 +24,4 @@ def test_api_rejects_bad_measurements():
 def test_frontend_is_served():
     response = TestClient(app).get("/")
     assert response.status_code == 200
-    assert "Generate my pattern" in response.text
+    assert "Estimate measurements" in response.text

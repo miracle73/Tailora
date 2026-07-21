@@ -23,6 +23,11 @@ def javascript():
     return FileResponse(WEB_DIR / "app.js", media_type="text/javascript")
 
 
+@app.get("/estimator.css", include_in_schema=False)
+def estimator_stylesheet():
+    return FileResponse(WEB_DIR / "estimator.css", media_type="text/css")
+
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
