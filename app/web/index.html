@@ -8,19 +8,19 @@
 <div class="workspace">
 <form id="estimate-form" class="card form-card">
 <div class="step-head"><span>01</span><div><h2>Add garment photos</h2><p>Use good lighting and show the full garment.</p></div></div>
-<label id="dropzone" class="dropzone"><input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required><div id="upload-copy"><b>Drop photos here or browse</b><small>Front, side and back · JPG, PNG or WebP</small></div><div id="thumbs" class="thumbs"></div></label>
+<label id="dropzone" class="dropzone"><input id="photos" name="files" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple required><div id="upload-copy"><b>Drop photos or a short video here</b><small>Up to 5 files · JPG, PNG, WebP, MP4 or WebM</small></div><div id="thumbs" class="thumbs"></div></label>
 <div class="form-grid settings">
-<label class="field"><span>Garment type</span><select name="garment_type"><option value="shirt">Shirt</option><option value="tshirt">T-shirt</option><option value="jacket">Jacket</option><option value="dress">Dress</option></select></label>
+<label class="field"><span>Garment type</span><select name="garment_type"><option value="auto">Detect automatically</option><option value="shirt">Shirt</option><option value="tshirt">T-shirt</option><option value="jacket">Jacket</option><option value="dress">Dress</option></select></label>
 <label class="field"><span>Photo style</span><select name="photo_style"><option value="worn">Worn by a person</option><option value="flat">Laid flat</option></select></label>
-<label class="field"><span>Wearer height</span><div><input name="height" type="number" min="120" max="220" value="175" required><b>cm</b></div></label>
-<label class="field"><span>Fit appearance</span><select name="fit"><option value="regular">Regular</option><option value="slim">Slim</option><option value="relaxed">Relaxed</option></select></label>
+<label class="field"><span>Wearer height</span><div><input name="wearer_height_cm" type="number" min="120" max="220" value="175" required><b>cm</b></div></label>
+<label class="field"><span>ArUco marker size (optional)</span><div><input name="marker_size_cm" type="number" min="1" max="30" step=".1" placeholder="e.g. 5"><b>cm</b></div></label>
 </div>
 <div class="calibration"><strong>For better accuracy</strong><p>Include front, side and back photos. Wearer height gives the estimate real-world scale.</p></div>
 <div id="error" class="error" hidden></div><button id="estimate" class="primary" type="submit"><span>Estimate measurements</span><em>→</em></button>
 </form>
 <aside class="card preview-card"><div class="preview-head"><div><p class="eyebrow">Measurement sheet</p><h2>Estimated dimensions</h2></div><span id="status" class="status">Waiting</span></div>
 <div id="empty" class="results-empty"><div class="pattern-icon">⌁</div><h3>Your results appear here</h3><p>Upload garment photos to begin.</p></div>
-<div id="results" hidden><div id="measurement-list" class="measurement-list"></div><p class="confidence-note"><b>Confidence indicates estimate quality.</b> Review and correct every value before using it for tailoring.</p><button id="download" class="secondary" type="button">Download measurement sheet</button></div>
+<div id="results" hidden><div id="summary" class="calibration"></div><div id="measurement-list" class="measurement-list"></div><p class="confidence-note"><b>Confidence indicates estimate quality.</b> Review and correct every value before using it for tailoring.</p><button id="download" class="secondary" type="button">Download measurement sheet</button></div>
 </aside></div></main>
 <footer>Tailora MVP · Estimates are not production measurements</footer><script src="/app.js"></script>
 </body></html>

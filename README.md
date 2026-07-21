@@ -1,9 +1,10 @@
 # Core AI Pattern Engine — MVP
 
-Working vertical slice for a men's dress-shirt pattern. It validates body
-measurements, applies explicit fit/ease rules, drafts five pattern pieces, and
-returns metadata plus a printable SVG preview. The AI agent is intentionally an
-intake/orchestration layer; deterministic geometry remains auditable.
+Tailora's current MVP estimates garment measurements from photos or short
+videos. It performs upload validation, video frame sampling, image-quality
+checks, zero-shot foreground segmentation, pixel-derived measurements,
+baseline garment/fit detection, confidence reporting, manual correction and
+CSV export. The original parametric shirt-pattern API remains available.
 
 ## Run
 
@@ -14,11 +15,13 @@ python -m venv .venv
 .venv\Scripts\uvicorn app.main:app --reload
 ```
 
-Open `http://127.0.0.1:8000/docs`, then call `POST /patterns`.
+Open `http://127.0.0.1:8000`. API documentation is at `/docs`.
 
 ## MVP boundaries
 
-- Input is validated measurements, not raw scan processing yet.
+- Vision currently uses a classical OpenCV baseline, not a trained fashion model.
+- Perspective, folds and occlusion can produce large measurement errors.
+- Production launch requires labelled tape-measure data and MAE/RMSE validation.
 - Geometry is an early parametric block, not production-ready tailoring logic.
 - Seam allowances, notches, grainlines, curves, DXF/AAMA export, fabric physics,
   trained regression, scan uncertainty, and sample-fit calibration come next.
