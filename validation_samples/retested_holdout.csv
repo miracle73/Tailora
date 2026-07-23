@@ -1,0 +1,6 @@
+sample_id,predicted_chest_cm,actual_chest_cm,predicted_sleeve_cm,actual_sleeve_cm,predicted_length_cm,actual_length_cm,chest_method,sleeve_method,length_method
+abercrombie,74.17475083056479,76.2,31.13820598006645,63.5,40.54717607973422,69.85,silhouette_fallback,silhouette_fallback,silhouette_fallback
+armani,74.15264483627205,96.52,28.375062972292195,60.96,34.42115869017632,68.58,silhouette_fallback,silhouette_fallback,silhouette_fallback
+cien,106.28312500000001,116.84,61.674375000000005,39.37,91.99562500000002,69.85,silhouette_fallback,silhouette_fallback,silhouette_fallback
+pinkfloral,93.87404052443382,101.6,46.87949940405243,20.32,62.98533969010726,66.04,silhouette_fallback,silhouette_fallback,silhouette_fallback
+starwars,135.86286876907425,139.7,59.90188199389623,21.59,75.88992878942014,80.01,silhouette_fallback,silhouette_fallback,silhouette_fallback

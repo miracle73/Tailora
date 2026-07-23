@@ -39,8 +39,9 @@ def analyse_with_openrouter(frames, requested_type: str, requested_style: str) -
     if not key: return None
     content = [{"type": "text", "text": (
         "Analyse this garment for measurement extraction. Identify garment type, photo style, fit, "
-        "and visible landmarks such as left/right shoulder, armpits, waist edges, collar, sleeve cuffs, "
-        "and hem. Landmark x/y values must be normalized 0..1. Never invent hidden landmarks. "
+        "and visible landmarks. Use these exact names where visible: left_shoulder, right_shoulder, "
+        "left_armpit, right_armpit, left_elbow, right_elbow, left_cuff, right_cuff, left_hem, right_hem, "
+        "collar_center. Landmark x/y values must be normalized 0..1. Never invent hidden landmarks. "
         f"User hints: type={requested_type}, style={requested_style}."
     )}]
     for frame in frames[:3]:

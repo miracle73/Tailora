@@ -25,3 +25,10 @@ def test_frontend_is_served():
     response = TestClient(app).get("/")
     assert response.status_code == 200
     assert "Estimate measurements" in response.text
+
+
+def test_private_beta_password(monkeypatch):
+    monkeypatch.setenv("BETA_PASSWORD", "secret")
+    client = TestClient(app)
+    assert client.get("/").status_code == 401
+    assert client.get("/", auth=("tailora", "secret")).status_code == 200

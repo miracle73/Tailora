@@ -20,7 +20,12 @@
 </form>
 <aside class="card preview-card"><div class="preview-head"><div><p class="eyebrow">Measurement sheet</p><h2>Estimated dimensions</h2></div><span id="status" class="status">Waiting</span></div>
 <div id="empty" class="results-empty"><div class="pattern-icon">⌁</div><h3>Your results appear here</h3><p>Upload garment photos to begin.</p></div>
-<div id="results" hidden><div id="summary" class="calibration"></div><div id="measurement-list" class="measurement-list"></div><p class="confidence-note"><b>Confidence indicates estimate quality.</b> Review and correct every value before using it for tailoring.</p><button id="download" class="secondary" type="button">Download measurement sheet</button></div>
+<div id="results" hidden><div id="summary" class="calibration"></div>
+<section id="landmark-editor" class="landmark-editor" hidden>
+<div class="editor-heading"><div><b>Check detected points</b><small>Drag a point to the correct garment edge.</small></div><button id="reset-landmarks" type="button">Reset</button></div>
+<div id="editor-stage" class="editor-stage"><img id="editor-image" alt="Uploaded garment"><svg id="landmark-layer" aria-label="Editable garment landmarks"></svg></div>
+</section>
+<div id="measurement-list" class="measurement-list"></div><p class="confidence-note"><b>Confidence indicates estimate quality.</b> Review and correct every value before using it for tailoring.</p><button id="download" class="secondary" type="button">Download measurement sheet</button></div>
 </aside></div></main>
 <footer>Tailora MVP · Estimates are not production measurements</footer><script src="/app.js"></script>
 </body></html>

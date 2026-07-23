@@ -1,0 +1,27 @@
+{
+  "sample_count": 20,
+  "measurements": {
+    "chest": {
+      "count": 20,
+      "mae_cm": 24.17,
+      "rmse_cm": 27.72,
+      "bias_cm": -24.17
+    },
+    "sleeve": {
+      "count": 20,
+      "mae_cm": 18.39,
+      "rmse_cm": 21.4,
+      "bias_cm": 2.69
+    },
+    "length": {
+      "count": 20,
+      "mae_cm": 17.37,
+      "rmse_cm": 21.72,
+      "bias_cm": -8.73
+    }
+  },
+  "requested_samples": 26,
+  "failed_samples": 6,
+  "calibration": "seller shoulder width",
+  "ground_truth": "seller-reported approximate measurements"
+}

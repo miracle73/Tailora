@@ -1,12 +1,32 @@
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse
 from pathlib import Path
+import base64
+import os
+import secrets
 from .agent import generate_pattern
 from .models import PatternRequest, PatternResponse
 from .vision import estimate
 
 app = FastAPI(title="Core AI Pattern Engine", version="0.1.0")
 WEB_DIR = Path(__file__).parent / "web"
+
+
+@app.middleware("http")
+async def private_beta_auth(request, call_next):
+    password = os.getenv("BETA_PASSWORD")
+    if not password or request.url.path == "/health":
+        return await call_next(request)
+    header = request.headers.get("Authorization", "")
+    try:
+        scheme, token = header.split(" ", 1)
+        username, supplied = base64.b64decode(token).decode().split(":", 1)
+    except (ValueError, UnicodeDecodeError):
+        scheme, username, supplied = "", "", ""
+    if scheme.lower() != "basic" or not secrets.compare_digest(username, "tailora") or not secrets.compare_digest(supplied, password):
+        from fastapi.responses import Response
+        return Response(status_code=401, headers={"WWW-Authenticate": 'Basic realm="Tailora private beta"'})
+    return await call_next(request)
 
 
 @app.get("/", include_in_schema=False)
@@ -41,6 +61,7 @@ async def estimate_garment(
     photo_style: str = Form("worn"),
     garment_type: str = Form("auto"),
     marker_size_cm: float | None = Form(None),
+    allow_low_confidence: bool = Form(False),
 ):
     if not 1 <= len(files) <= 5:
         raise HTTPException(422, "Upload between 1 and 5 photos/videos")
@@ -54,7 +75,11 @@ async def estimate_garment(
             raise HTTPException(413, "Each upload must be 25 MB or smaller")
         payloads.append((data, upload.content_type))
     try:
-        return estimate(payloads, wearer_height_cm, photo_style, garment_type, marker_size_cm)
+        result = estimate(payloads, wearer_height_cm, photo_style, garment_type, marker_size_cm)
+        foundation_confidence = (result.get("foundation_model") or {}).get("confidence", 1)
+        if not allow_low_confidence and (result["quality_score"] < 40 or foundation_confidence < .25):
+            raise HTTPException(422, {"message": "Image confidence is too low", "warnings": result["warnings"]})
+        return result
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
 

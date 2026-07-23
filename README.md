@@ -17,6 +17,19 @@ python -m venv .venv
 
 Open `http://127.0.0.1:8000`. API documentation is at `/docs`.
 
+## Validation and deployment
+
+Garment silhouettes use the `mattmdjaga/segformer_b2_clothes` SegFormer model.
+It loads on first use and is cached in memory. Set
+`GARMENT_SEGMENTATION_MODEL` to select a compatible replacement. Invalid masks
+fall back to OpenCV GrabCut; API results identify the segmentation provider.
+
+Run a labelled benchmark manifest with `app.benchmark.run_manifest`, then pass
+its output to `app.validation_pipeline.validate_and_train` for raw and holdout
+MAE/RMSE/bias plus reusable Huber calibration models. `Dockerfile` and
+`render.yaml` package a private beta; set `OPENROUTER_API_KEY` and
+`BETA_PASSWORD` in the hosting environment. The beta username is `tailora`.
+
 ## MVP boundaries
 
 - Vision currently uses a classical OpenCV baseline, not a trained fashion model.
