@@ -12,3 +12,4 @@ validation_samples/*_results.csv
 validation_samples/*_report.json
 validation_samples/retested_holdout.csv
 validation_samples/strict_holdout_*.csv
+validation_samples/calibration/validation_report.json
