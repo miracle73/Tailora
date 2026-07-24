@@ -77,7 +77,13 @@ async def estimate_garment(
     try:
         result = estimate(payloads, wearer_height_cm, photo_style, garment_type, marker_size_cm)
         foundation_confidence = (result.get("foundation_model") or {}).get("confidence", 1)
-        if not allow_low_confidence and (result["quality_score"] < 40 or foundation_confidence < .25):
+        confidence_score = result.get("measurement_confidence_score", result["quality_score"])
+        if not allow_low_confidence and (
+            result["quality_score"] < 40
+            or foundation_confidence < .25
+            or confidence_score < 35
+            or result.get("landmark_quality", 100) < 25
+        ):
             raise HTTPException(422, {"message": "Image confidence is too low", "warnings": result["warnings"]})
         return result
     except ValueError as exc:

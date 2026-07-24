@@ -15,11 +15,17 @@ import numpy as np
 from PIL import Image, ImageOps
 from .openrouter_vision import analyse_with_openrouter
 from .multiview import multiview_chest
-from .validation_pipeline import apply_calibration
+from .validation_pipeline import apply_type_calibration
 from .garment_segmentation import segment_garment
 
 
 ALLOWED_TYPES = {"shirt", "tshirt", "jacket", "dress", "auto"}
+GARMENT_PROFILES = {
+    "shirt": {"length": .72, "chest_flat": .76, "chest_worn": .68, "waist": .62, "shoulder": .74, "sleeve_x": .42, "sleeve_y": .38},
+    "tshirt": {"length": .68, "chest_flat": .78, "chest_worn": .70, "waist": .66, "shoulder": .76, "sleeve_x": .26, "sleeve_y": .18},
+    "jacket": {"length": .78, "chest_flat": .82, "chest_worn": .74, "waist": .70, "shoulder": .80, "sleeve_x": .46, "sleeve_y": .40},
+    "dress": {"length": .96, "chest_flat": .72, "chest_worn": .66, "waist": .55, "shoulder": .66, "sleeve_x": .30, "sleeve_y": .24},
+}
 
 
 @dataclass
@@ -101,6 +107,27 @@ def _quality(a: FrameAnalysis) -> tuple[int, list[str]]:
     return max(score, 10), warnings
 
 
+def _landmark_quality(points: dict[str, np.ndarray], width: int, height: int) -> tuple[int, list[str]]:
+    score, warnings = 100, []
+    shoulder_span = None
+    if "left_shoulder" in points and "right_shoulder" in points:
+        shoulder_span = abs(float(points["right_shoulder"][0] - points["left_shoulder"][0])) / width
+        shoulder_slope = abs(float(points["right_shoulder"][1] - points["left_shoulder"][1])) / height
+        if shoulder_span < .10:
+            score -= 35; warnings.append("Shoulder landmarks are too close together")
+        if shoulder_slope > .16:
+            score -= 20; warnings.append("Garment appears tilted or perspective-heavy")
+    if "left_armpit" in points and "right_armpit" in points and shoulder_span is not None:
+        pit_span = abs(float(points["right_armpit"][0] - points["left_armpit"][0])) / width
+        if not .55 <= pit_span / max(shoulder_span, .01) <= 1.9:
+            score -= 30; warnings.append("Chest landmarks look inconsistent")
+    if sum(1 for name in points if name.endswith("_cuff")) == 0:
+        score -= 15; warnings.append("Sleeve cuff landmarks are missing")
+    if not {"left_hem", "right_hem"} & set(points):
+        score -= 15; warnings.append("Hem landmarks are missing")
+    return max(score, 0), warnings
+
+
 def detect_aruco_scale(image: np.ndarray, marker_size_cm: float | None) -> float | None:
     """Return centimetres per pixel from a visible 4x4 ArUco marker."""
     if not marker_size_cm or marker_size_cm <= 0 or not hasattr(cv2, "aruco"):
@@ -144,8 +171,14 @@ def _sleeve_from_landmarks(points: dict[str, np.ndarray], px_to_cm: float) -> fl
         shoulder, elbow, cuff = (points.get(f"{side}_{part}") for part in ("shoulder", "elbow", "cuff"))
         if shoulder is not None and cuff is not None:
             distance = np.linalg.norm(shoulder-cuff) if elbow is None else np.linalg.norm(shoulder-elbow)+np.linalg.norm(elbow-cuff)
-            candidates.append(float(distance * px_to_cm))
-    return float(np.median(candidates)) if candidates else None
+            verticality = abs(float(cuff[1] - shoulder[1])) / max(float(np.linalg.norm(shoulder - cuff)), 1.0)
+            candidates.append((float(distance * px_to_cm), verticality))
+    if not candidates:
+        return None
+    # Prefer the less foreshortened sleeve when only one side is clearly visible.
+    candidates.sort(key=lambda item: item[1], reverse=True)
+    values = [value for value, _ in candidates[:2]]
+    return float(np.median(values))
 
 
 def _torso_from_landmarks(points: dict[str, np.ndarray], px_to_cm: float) -> tuple[float | None, float | None]:
@@ -158,6 +191,26 @@ def _torso_from_landmarks(points: dict[str, np.ndarray], px_to_cm: float) -> tup
         hem = np.mean(hems, axis=0)
         length = float(np.linalg.norm(points["collar_center"] - hem) * px_to_cm)
     return chest, length
+
+
+def _silhouette_measurements(bw: int, bh: int, px_to_cm: float, garment_type: str, photo_style: str) -> dict[str, float]:
+    profile = GARMENT_PROFILES[garment_type]
+    visible_w, visible_h = bw * px_to_cm, bh * px_to_cm
+    wrap_factor = 2.0 if photo_style == "flat" else 1.82
+    chest_ratio = profile["chest_flat"] if photo_style == "flat" else profile["chest_worn"]
+    return {
+        "Chest circumference": visible_w * wrap_factor * chest_ratio,
+        "Waist circumference": visible_w * wrap_factor * profile["waist"],
+        "Shoulder width": visible_w * profile["shoulder"],
+        "Garment length": visible_h * profile["length"],
+        "Sleeve length": math.hypot(visible_w * profile["sleeve_x"], visible_h * profile["sleeve_y"]),
+    }
+
+
+def _landmark_coverage(points: dict[str, np.ndarray]) -> float:
+    expected = {"left_shoulder", "right_shoulder", "left_armpit", "right_armpit",
+                "left_cuff", "right_cuff", "left_hem", "right_hem", "collar_center"}
+    return len(expected & set(points)) / len(expected)
 
 
 def _safe_refinement(baseline: float, candidate: float | None, tolerance: float = .25) -> tuple[float, bool]:
@@ -194,17 +247,10 @@ def estimate(files: list[tuple[bytes, str]], wearer_height_cm: float,
     # Perspective and loose fabric remain major error sources.
     marker_scale = detect_aruco_scale(frames[best_index], marker_size_cm)
     px_to_cm = marker_scale or (wearer_height_cm / (best.height * .92) if photo_style == "worn" else wearer_height_cm / best.height)
-    visible_w, visible_h = bw * px_to_cm, bh * px_to_cm
-    flat_factor = 2.0 if photo_style == "flat" else 1.82
-    type_length = {"dress": 1.0, "jacket": .78, "shirt": .72, "tshirt": .68}[detected]
-    values = {
-        "Chest circumference": visible_w * flat_factor * .72,
-        "Waist circumference": visible_w * flat_factor * .62,
-        "Shoulder width": visible_w * .74,
-        "Garment length": visible_h * type_length,
-        "Sleeve length": math.hypot(visible_w * .38, visible_h * .43),
-    }
+    visible_w = bw * px_to_cm
+    values = _silhouette_measurements(bw, bh, px_to_cm, detected, photo_style)
     original_landmarks = _landmarks(foundation, best.width, best.height)
+    landmark_quality, landmark_warnings = _landmark_quality(original_landmarks, best.width, best.height)
     landmark_points, perspective_corrected = _rectified_landmarks(original_landmarks)
     # Sleeve cuffs usually sit outside the torso quadrilateral, so applying the
     # torso homography to them can dramatically exaggerate sleeve length.
@@ -225,26 +271,38 @@ def estimate(files: list[tuple[bytes, str]], wearer_height_cm: float,
         multiview_used = True
         heights = [a.bbox[3] / a.height for a in analyses]
         view_consistency = round(max(0.0, 1.0 - float(np.std(heights)) * 4), 3)
-    confidence = "Medium" if quality >= 75 and len(analyses) >= 2 else "Low"
-    uncertainty = 5 if confidence == "Medium" else 10
+    warnings = list(dict.fromkeys(warnings + (foundation.get("quality_issues", []) if foundation else []) + landmark_warnings))
+    foundation_confidence = float((foundation or {}).get("confidence", 0.45 if not foundation else 0))
+    usable_landmarks = _landmark_coverage(original_landmarks)
+    confidence_score = min(quality, int(foundation_confidence * 100), landmark_quality if original_landmarks else 60)
+    if confidence_score >= 72 and usable_landmarks >= .55:
+        confidence = "High" if len(analyses) >= 2 or marker_scale else "Medium"
+    elif confidence_score >= 45:
+        confidence = "Medium" if len(analyses) >= 2 else "Low"
+    else:
+        confidence = "Low"
+    uncertainty = 4 if confidence == "High" else 6 if confidence == "Medium" else 12
     calibration_model = os.getenv("CALIBRATION_MODEL_PATH")
     corrections_applied = False
     if apply_statistical_correction and calibration_model and Path(calibration_model).exists():
         name_map = {"Chest circumference":"chest", "Waist circumference":"waist",
                     "Shoulder width":"shoulder", "Garment length":"length", "Sleeve length":"sleeve"}
-        values = {name: apply_calibration(name_map[name], value, calibration_model)
+        values = {name: apply_type_calibration(name_map[name], value, detected, calibration_model)
                   for name, value in values.items()}
         corrections_applied = True
     return {
         "garment_type": detected,
         "fit": foundation["fit"] if foundation and foundation.get("fit") != "unknown" else ("oversized" if visible_w / wearer_height_cm > .45 else "slim" if visible_w / wearer_height_cm < .34 else "regular"),
         "quality_score": quality,
-        "warnings": list(dict.fromkeys(warnings)),
+        "warnings": warnings,
         "frames_analysed": len(analyses),
         "calibration": "aruco_marker" if marker_scale else "wearer_height",
         "multiview_geometry": multiview_used,
         "view_consistency": view_consistency,
         "perspective_corrected": perspective_corrected,
+        "landmark_quality": landmark_quality,
+        "landmark_coverage": round(usable_landmarks, 3),
+        "measurement_confidence_score": confidence_score,
         "landmarks": [
             {"name": name, "x": round(float(point[0] / best.width), 5),
              "y": round(float(point[1] / best.height), 5)}

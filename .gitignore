@@ -5,6 +5,7 @@ __pycache__/
 .env
 *.log
 .DS_Store
+.cache/
 validation_samples/images/
 .video-tools/
 validation_samples/vinted_*.webp
