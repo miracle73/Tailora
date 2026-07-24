@@ -1,0 +1,2 @@
+sample_id,image_path,content_type,source_url,garment_type,photo_style,wearer_height_cm,marker_size_cm,actual_chest_cm,actual_waist_cm,actual_shoulder_cm,actual_sleeve_cm,actual_length_cm,split,notes
+example_shirt_001,validation_samples/images/example_shirt_001.jpg,image/jpeg,,shirt,flat,175,,108,96,46,64,74,train,Replace this example row with a real tape-measured garment
