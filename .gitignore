@@ -5,6 +5,7 @@ __pycache__/
 .env
 *.log
 .DS_Store
+.cache/
 validation_samples/images/
 .video-tools/
 validation_samples/vinted_*.webp
@@ -13,3 +14,6 @@ validation_samples/*_report.json
 validation_samples/retested_holdout.csv
 validation_samples/strict_holdout_*.csv
 validation_samples/calibration/validation_report.json
+validation_samples/calibration/calibration_validation_report.json
+validation_samples/calibration/labelled_predictions.csv
+validation_samples/calibration/train_predictions.csv

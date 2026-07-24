@@ -1,4 +1,5 @@
 import base64
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -17,6 +18,7 @@ def _load_local_env() -> None:
 
 
 _load_local_env()
+CACHE_DIR = Path(os.getenv("TAILORA_OPENROUTER_CACHE", Path(__file__).parents[1] / ".cache" / "openrouter"))
 
 SCHEMA = {
     "type": "object", "additionalProperties": False,
@@ -37,6 +39,11 @@ SCHEMA = {
 def analyse_with_openrouter(frames, requested_type: str, requested_style: str) -> dict | None:
     key = os.getenv("OPENROUTER_API_KEY")
     if not key: return None
+    cache_key = _cache_key(frames, requested_type, requested_style)
+    cached = _read_cache(cache_key)
+    if cached is not None:
+        cached["cache_hit"] = True
+        return cached
     content = [{"type": "text", "text": (
         "Analyse this garment for measurement extraction. Identify garment type, photo style, fit, "
         "and visible landmarks. Use these exact names where visible: left_shoulder, right_shoulder, "
@@ -65,6 +72,37 @@ def analyse_with_openrouter(frames, requested_type: str, requested_style: str) -
             response.raise_for_status()
         result = json.loads(response.json()["choices"][0]["message"]["content"])
         result["model"] = response.json().get("model", payload["model"])
+        _write_cache(cache_key, result)
         return result
     except (httpx.HTTPError, KeyError, ValueError, json.JSONDecodeError):
         return None
+
+
+def _cache_key(frames, requested_type: str, requested_style: str) -> str:
+    digest = hashlib.sha256()
+    digest.update(requested_type.encode("utf-8"))
+    digest.update(requested_style.encode("utf-8"))
+    digest.update(os.getenv("OPENROUTER_MODEL", "google/gemini-2.5-flash").encode("utf-8"))
+    for frame in frames[:3]:
+        ok, encoded = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 82])
+        if ok:
+            digest.update(encoded.tobytes())
+    return digest.hexdigest()
+
+
+def _read_cache(cache_key: str) -> dict | None:
+    path = CACHE_DIR / f"{cache_key}.json"
+    if not path.exists():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+def _write_cache(cache_key: str, result: dict) -> None:
+    try:
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        (CACHE_DIR / f"{cache_key}.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+    except OSError:
+        pass
