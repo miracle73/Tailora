@@ -1,31 +1,123 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tailora — Garment Measurement Estimator</title><link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/estimator.css"></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tailora - AI Fit Checker</title>
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/estimator.css">
+</head>
 <body>
-<header class="topbar"><a class="brand" href="/"><span>T</span> Tailora</a><div class="secure"><i></i> Photo privacy protected</div></header>
+<header class="topbar">
+  <a class="brand" href="/"><span>T</span> Tailora</a>
+  <div class="secure"><i></i> Private beta</div>
+</header>
+
 <main>
-<section class="intro"><p class="eyebrow">AI garment measurement</p><h1>Measure clothing from a photo.</h1><p>Upload clear front, side and back views—laid flat or worn—and receive an editable measurement sheet.</p></section>
-<div class="workspace">
-<form id="estimate-form" class="card form-card">
-<div class="step-head"><span>01</span><div><h2>Add garment photos</h2><p>Use good lighting and show the full garment.</p></div></div>
-<label id="dropzone" class="dropzone"><input id="photos" name="files" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple required><div id="upload-copy"><b>Drop photos or a short video here</b><small>Up to 5 files · JPG, PNG, WebP, MP4 or WebM</small></div><div id="thumbs" class="thumbs"></div></label>
-<div class="form-grid settings">
-<label class="field"><span>Garment type</span><select name="garment_type"><option value="auto">Detect automatically</option><option value="shirt">Shirt</option><option value="tshirt">T-shirt</option><option value="jacket">Jacket</option><option value="dress">Dress</option></select></label>
-<label class="field"><span>Photo style</span><select name="photo_style"><option value="worn">Worn by a person</option><option value="flat">Laid flat</option></select></label>
-<label class="field"><span>Wearer height</span><div><input name="wearer_height_cm" type="number" min="120" max="220" value="175" required><b>cm</b></div></label>
-<label class="field"><span>ArUco marker size (optional)</span><div><input name="marker_size_cm" type="number" min="1" max="30" step=".1" placeholder="e.g. 5"><b>cm</b></div></label>
-</div>
-<div class="calibration"><strong>For better accuracy</strong><p>Include front, side and back photos. Wearer height gives the estimate real-world scale.</p></div>
-<div id="error" class="error" hidden></div><button id="estimate" class="primary" type="submit"><span>Estimate measurements</span><em>→</em></button>
-</form>
-<aside class="card preview-card"><div class="preview-head"><div><p class="eyebrow">Measurement sheet</p><h2>Estimated dimensions</h2></div><span id="status" class="status">Waiting</span></div>
-<div id="empty" class="results-empty"><div class="pattern-icon">⌁</div><h3>Your results appear here</h3><p>Upload garment photos to begin.</p></div>
-<div id="results" hidden><div id="summary" class="calibration"></div>
-<section id="landmark-editor" class="landmark-editor" hidden>
-<div class="editor-heading"><div><b>Check detected points</b><small>Drag a point to the correct garment edge.</small></div><button id="reset-landmarks" type="button">Reset</button></div>
-<div id="editor-stage" class="editor-stage"><img id="editor-image" alt="Uploaded garment"><svg id="landmark-layer" aria-label="Editable garment landmarks"></svg></div>
-</section>
-<div id="measurement-list" class="measurement-list"></div><p class="confidence-note"><b>Confidence indicates estimate quality.</b> Review and correct every value before using it for tailoring.</p><button id="download" class="secondary" type="button">Download measurement sheet</button></div>
-</aside></div></main>
-<footer>Tailora MVP · Estimates are not production measurements</footer><script src="/app.js"></script>
-</body></html>
+  <section class="intro">
+    <p class="eyebrow">AI fit checker</p>
+    <h1>Check if online clothes will fit you.</h1>
+    <p>Enter a simple body profile, upload a garment photo, and get a plain fit verdict before you buy.</p>
+  </section>
+
+  <div class="workspace">
+    <form id="estimate-form" class="card form-card">
+      <div class="step-head">
+        <span>01</span>
+        <div>
+          <h2>Your fit profile</h2>
+          <p>No tape measure needed to start.</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <label class="field"><span>Gender</span><select name="gender">
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+          <option value="unisex">Prefer not to say</option>
+        </select></label>
+        <label class="field"><span>Usual size</span><select name="usual_size">
+          <option value="XS">XS</option><option value="S">S</option><option value="M" selected>M</option>
+          <option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option>
+        </select></label>
+        <label class="field"><span>Height</span><div><input name="wearer_height_cm" type="number" min="120" max="220" value="175" required><b>cm</b></div></label>
+        <label class="field"><span>Weight</span><div><input name="weight_kg" type="number" min="35" max="180" value="75" required><b>kg</b></div></label>
+      </div>
+
+      <div class="divider"></div>
+      <div class="step-head compact">
+        <span>02</span>
+        <div>
+          <h2>Usual fit issues</h2>
+          <p>Tell Tailora how clothes normally behave on you.</p>
+        </div>
+      </div>
+      <div class="question-grid">
+        <label class="field"><span>Chest/bust</span><select name="chest_fit"><option value="ok">Usually fine</option><option value="tight">Often tight</option><option value="loose">Often loose</option></select></label>
+        <label class="field"><span>Sleeves</span><select name="sleeve_fit"><option value="ok">Usually fine</option><option value="short">Often short</option><option value="long">Often long</option></select></label>
+        <label class="field"><span>Waist</span><select name="waist_fit"><option value="ok">Usually fine</option><option value="tight">Often tight</option><option value="loose">Often loose</option></select></label>
+        <label class="field"><span>Preferred fit</span><select name="fit_preference"><option value="regular">Regular</option><option value="slim">Slim</option><option value="relaxed">Relaxed</option></select></label>
+      </div>
+
+      <details class="optional">
+        <summary>Optional accuracy boost</summary>
+        <div class="form-grid">
+          <label class="field"><span>Favourite shirt chest</span><div><input name="favorite_chest_cm" type="number" min="40" max="180" step=".1" placeholder="Optional"><b>cm</b></div></label>
+          <label class="field"><span>Favourite shirt sleeve</span><div><input name="favorite_sleeve_cm" type="number" min="10" max="100" step=".1" placeholder="Optional"><b>cm</b></div></label>
+          <label class="field"><span>ArUco marker size</span><div><input name="marker_size_cm" type="number" min="1" max="30" step=".1" placeholder="Optional"><b>cm</b></div></label>
+        </div>
+      </details>
+
+      <div class="divider"></div>
+      <div class="step-head compact">
+        <span>03</span>
+        <div>
+          <h2>Garment photo</h2>
+          <p>Upload the item you want to check.</p>
+        </div>
+      </div>
+      <label id="dropzone" class="dropzone">
+        <input id="photos" name="files" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple required>
+        <div id="upload-copy"><b>Drop photos or video here</b><small>Laid flat or worn, up to 5 files</small></div>
+        <div id="thumbs" class="thumbs"></div>
+      </label>
+      <div class="form-grid settings">
+        <label class="field"><span>Garment type</span><select name="garment_type"><option value="auto">Detect automatically</option><option value="shirt">Shirt</option><option value="tshirt">T-shirt</option><option value="jacket">Jacket</option><option value="dress">Dress</option></select></label>
+        <label class="field"><span>Photo style</span><select name="photo_style"><option value="worn">Worn by a person</option><option value="flat">Laid flat</option></select></label>
+      </div>
+
+      <div id="error" class="error" hidden></div>
+      <button id="estimate" class="primary" type="submit"><span>Check fit</span><em>-></em></button>
+    </form>
+
+    <aside class="card preview-card">
+      <div class="preview-head">
+        <div><p class="eyebrow">Result</p><h2>Fit verdict</h2></div>
+        <span id="status" class="status">Waiting</span>
+      </div>
+      <div id="empty" class="results-empty">
+        <div class="pattern-icon">T</div>
+        <h3>Your fit check appears here</h3>
+        <p>Complete your profile and upload a garment.</p>
+      </div>
+      <div id="results" hidden>
+        <div id="fit-verdict" class="fit-verdict"></div>
+        <div id="body-profile" class="profile-summary"></div>
+        <div id="summary" class="calibration"></div>
+        <section id="landmark-editor" class="landmark-editor" hidden>
+          <div class="section-title"><div><h3>Detected measurement points</h3><p>These markers show where Tailora measured the garment.</p></div></div>
+          <div class="editor-heading"><div><b>Editable garment markers</b><small>Drag a point to correct the measurement.</small></div><button id="reset-landmarks" type="button">Reset</button></div>
+          <div id="editor-stage" class="editor-stage"><img id="editor-image" alt="Uploaded garment"><svg id="landmark-layer" aria-label="Editable garment landmarks"></svg></div>
+        </section>
+        <div class="section-title"><div><h3>Garment measurements</h3><p>Measurements extracted from the uploaded garment.</p></div></div>
+        <div id="measurement-list" class="measurement-list"></div>
+        <p class="confidence-note"><b>Prototype warning:</b> Fit advice is an estimate. Confirm measurements before buying expensive or tailored items.</p>
+        <button id="download" class="secondary" type="button">Export measurements CSV</button>
+      </div>
+    </aside>
+  </div>
+</main>
+<footer>Tailora MVP - AI fit estimates are not final tailoring measurements</footer>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -17,3 +17,4 @@ validation_samples/calibration/validation_report.json
 validation_samples/calibration/calibration_validation_report.json
 validation_samples/calibration/labelled_predictions.csv
 validation_samples/calibration/train_predictions.csv
+validation_samples/calibration/calibrated_holdout_predictions.csv

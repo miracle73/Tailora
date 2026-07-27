@@ -1,0 +1,22 @@
+sample_id,source_url,garment_type,photo_style,wearer_height_cm,actual_chest_cm,actual_waist_cm,actual_shoulder_cm,actual_sleeve_cm,actual_length_cm,split,notes,missing_reason
+vinted_supreme_pocket_tee,https://www.vinted.com/items/7431771885-supreme-pocket-t-shirt-koszulka-vintage-90s-skate-streetwear-minimal-classic-logo-embroidered,tshirt,flat,175,108.0,,,0.0,70.0,train,"Seller: shoulders 46 cm, pit-to-pit 54 cm, short sleeve, length 70 cm",missing_image
+ebay_ca_bodycon_dress,https://www.ebay.com/itm/357974938229,dress,flat,175,60.96,45.72,,,87.63,holdout,"Seller: chest 24 in, waist 18 in, length 34.5 in",missing_image
+ebay_redkap_poplin_shirt,https://www.ebay.com/itm/187532145596,shirt,flat,175,142.24,,,,90.17,train,"Seller: chest 56 in, front length 35.5 in",missing_image
+ebay_vintage_no_tag_shirt,https://www.ebay.com/itm/375743877242,shirt,flat,175,106.68,,,,66.04,train,"Seller title: pit-to-pit 21 in, length 26 in",missing_image
+ebay_express_black_top,https://www.ebay.com/itm/115877732352,shirt,flat,175,121.92,,,,60.96,holdout,"Seller title: pit-to-pit 24 in, length 24 in, long sleeves",missing_image
+ebay_merino_vneck_pullover,https://www.ebay.com/itm/222616433934,tshirt,flat,175,116.84,,,,,train,Seller specifics: armpit-to-armpit 23 in,missing_image
+ebay_abercrombie_red_shirt,https://www.ebay.com/itm/116221246441,shirt,flat,175,96.52,,,,68.58,train,"Seller title: pit-to-pit 19 in, length 27 in",missing_image
+ebay_yellow_short_jacket,https://www.ebay.com/itm/115880253024,jacket,flat,175,106.68,,,,52.07,holdout,"Seller title: pit-to-pit 21 in, length 20.5 in, short sleeves",missing_image
+ebay_ellesse_rugby_polo,https://www.ebay.com/itm/317478594455,tshirt,flat,175,91.44,,,,63.5,train,"Seller title: pit-to-pit 18 in, length 25 in",missing_image
+ebay_boys_polo_ls,https://www.ebay.com/itm/115770792465,tshirt,flat,175,81.28,,,,55.88,train,"Seller title: pit-to-pit 16 in, length 22 in",missing_image
+ebay_polo_gray_ls_tee,https://www.ebay.com/itm/115812357558,tshirt,flat,175,91.44,,,,66.04,holdout,"Seller title: pit-to-pit 18 in, length 26 in",missing_image
+ebay_columbia_ombre_top,https://www.ebay.com/itm/115902324936,shirt,flat,175,96.52,,,,63.5,train,"Seller title: pit-to-pit 19 in, length 25 in",missing_image
+ebay_polo_green_ss,https://www.ebay.com/itm/115887987372,tshirt,flat,175,137.16,,,,71.12,train,"Seller title: pit-to-pit 27 in, length 28 in",missing_image
+ebay_theory_cargo_dress,https://www.ebay.com/itm/156133756595,dress,flat,175,116.84,,,,71.12,holdout,"Seller description: pit-to-pit 23 in, length 28 in",missing_image
+ebay_forever21_pink_dress,https://www.ebay.com/itm/115822893796,dress,flat,175,81.28,,,,82.55,train,"Seller title: pit-to-pit 16 in, length 32.5 in",missing_image
+ebay_gray_maxi_dress,https://www.ebay.com/itm/135592596423,dress,flat,175,71.12,,,,127.0,holdout,"Seller title: pit-to-pit 14 in, length 50 in",missing_image
+ebay_black_hoodie,https://www.ebay.com/itm/115929731250,tshirt,flat,175,111.76,,,,60.96,train,"Seller title: pit-to-pit 22 in, length 24 in",missing_image
+ebay_old_navy_short_sleeve,https://www.ebay.com/itm/116482676879,tshirt,flat,175,127.0,,,,71.12,train,"Seller title: pit-to-pit 25 in, length 28 in",missing_image
+ebay_tnf_brown_hoodie,https://www.ebay.com/itm/256671787018,tshirt,flat,175,111.76,,48.26,,,holdout,"Seller description: pit-to-pit 22 in, shoulder-to-shoulder 19 in",missing_image
+ebay_south_africa_tee,https://www.ebay.com/itm/116380931298,tshirt,flat,175,91.44,,,,64.77,train,"Seller title: pit-to-pit 18 in, length 25.5 in",missing_image
+ebay_marine_layer_hoodie,https://www.ebay.com/itm/256218912721,tshirt,flat,175,111.76,,45.72,,,train,"Seller description: chest pit-to-pit 22 in, shoulder 18 in",missing_image
